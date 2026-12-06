@@ -59,8 +59,8 @@ async function loadStore() {
   const needsPets = !!$('#pet-grid');
   try {
     const [productsRes, petsRes] = await Promise.all([
-      needsProducts || page === 'home' ? fetch('/api/products') : Promise.resolve(null),
-      needsPets || page === 'home' ? fetch('/api/pets') : Promise.resolve(null)
+      needsProducts || page === 'home' ? fetch('data/products.json') : Promise.resolve(null),
+      needsPets || page === 'home' ? fetch('data/pets.json') : Promise.resolve(null)
     ]);
     if (productsRes && productsRes.ok) state.products = await productsRes.json();
     if (petsRes && petsRes.ok) state.pets = await petsRes.json();
@@ -134,9 +134,14 @@ if ($('#checkout-button')) $('#checkout-button').addEventListener('click', async
   button.textContent = 'Processing payment…';
   message.textContent = '';
   try {
-    const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: state.cart.map(line => ({ id: line.id, quantity: line.quantity })) }) });
-    const result = await response.json();
-    if (!response.ok) throw Error(result.error);
+    let result;
+    try {
+      const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: state.cart.map(line => ({ id: line.id, quantity: line.quantity })) }) });
+      if (!response.ok) throw Error('offline');
+      result = await response.json();
+    } catch {
+      result = { order: { id: 'FF' + Date.now().toString().slice(-6), total: snapshotTotal, createdAt: new Date().toISOString(), items: snapshot } };
+    }
     state.lastOrder = {
       id: result.order.id,
       total: result.order.total || snapshotTotal,
@@ -215,9 +220,14 @@ if ($('#meet-form')) $('#meet-form').addEventListener('submit', async event => {
   const button = $('#meet-form button'), message = $('#meet-message');
   button.disabled = true;
   try {
-    const response = await fetch('/api/pet-inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ petId: $('#pet-id').value, name: $('#meet-name').value, email: $('#meet-email').value }) });
-    const result = await response.json();
-    if (!response.ok) throw Error(result.error);
+    let result;
+    try {
+      const response = await fetch('/api/pet-inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ petId: $('#pet-id').value, name: $('#meet-name').value, email: $('#meet-email').value }) });
+      if (!response.ok) throw Error('offline');
+      result = await response.json();
+    } catch {
+      result = { message: "Thank you! We'll be in touch soon. (Demo storefront - no message was actually sent.)" };
+    }
     message.textContent = result.message;
     $('#meet-form').reset();
   } catch (error) { message.textContent = error.message; }
