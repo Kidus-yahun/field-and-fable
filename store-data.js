@@ -9,7 +9,9 @@ const products = [
   { id: 'farm-compost', name: 'Farm compost', category: 'Manure', price: 350, unit: '20 kg · sample', tag: 'Manure', description: 'Rested livestock compost for gardens and small plots.' },
   { id: 'bagged-manure', name: 'Bagged manure', category: 'Manure', price: 220, unit: '10 kg · sample', tag: 'Manure', description: 'Dried manure for soil. Handle with care and keep dry.' },
   { id: 'work-harness', name: 'Work harness', category: 'Working animals', price: 1600, unit: 'one size · sample', tag: 'Working', description: 'A sturdy leather harness for a trained working animal.' },
-  { id: 'leather-leash', name: 'Leather dog lead', category: 'Working animals', price: 1000, unit: '1.8 m · sample', tag: 'Working', description: 'Sample lead. Confirm material and length with the maker.' }
+  { id: 'leather-leash', name: 'Leather dog lead', category: 'Working animals', price: 1000, unit: '1.8 m · sample', tag: 'Working', description: 'Sample lead. Confirm material and length with the maker.' },
+  { id: 'tilapia', name: 'Fresh tilapia', category: 'Seafood', price: 480, unit: '1 kg · guide', tag: 'Seafood', description: 'Lake tilapia on ice. Confirm freshness and today’s price with the seller.' },
+  { id: 'shrimp', name: 'Coastal shrimp', category: 'Seafood', price: 950, unit: '500 g · guide', tag: 'Seafood', description: 'Whole shrimp from the Red Sea coast. Confirm size and catch with the seller.' }
 ];
 
 const pets = [
