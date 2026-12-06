@@ -159,12 +159,12 @@ body{background:#eaf3f5}
 body,.hero,.category-showcase,.newsletter,.site-footer{background:#e4eef1}
 .site-header{background:rgba(228,238,241,.96)}
 .announcement{background:#5f1614;color:#f7efe8}
-.art-fill{fill:var(--blob)}
-.art-ring{fill:none;stroke:#7a514d;stroke-width:1.7;stroke-dasharray:3.2 4.4}
-.art-line{fill:none;stroke:var(--outline);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.art-yellow{fill:#f0c14b;stroke:var(--outline);stroke-width:1.5;stroke-linejoin:round}
-.art-green{fill:#8ed082;stroke:var(--outline);stroke-width:1.5;stroke-linejoin:round}
-.art-cream{fill:#fff6df;stroke:var(--outline);stroke-width:1.5;stroke-linejoin:round}
+.art-fill{fill:#f5e6c5}
+.art-ring{fill:none;stroke:#5c4033;stroke-width:1.6;stroke-dasharray:4 4}
+.art-line{fill:none;stroke:#5c4033;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.art-yellow{fill:#f5c542;stroke:#5c4033;stroke-width:1.6;stroke-linejoin:round}
+.art-green{fill:#8fc77e;stroke:#5c4033;stroke-width:1.6;stroke-linejoin:round}
+.art-cream{fill:#fff9e8;stroke:#5c4033;stroke-width:1.6;stroke-linejoin:round}
 .hero{padding:58px 7% 22px;text-align:center}
 .hero-copy{max-width:720px;margin:0 auto}
 .hero h1{font-family:var(--nunito);font-weight:800;color:var(--card-wine);letter-spacing:-.04em;font-size:clamp(42px,6.5vw,72px);line-height:1.02}
