@@ -1,4 +1,4 @@
-const state = { products: [], pets: [], filter: 'All things', cart: readCart() };
+const state = { products: [], pets: [], filter: 'All things', cart: readCart(), lastOrder: null };
 const page = document.body.dataset.page || 'home';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -128,20 +128,87 @@ if ($('.desktop-nav')) $('.desktop-nav').addEventListener('click', event => { if
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCart(); });
 if ($('#checkout-button')) $('#checkout-button').addEventListener('click', async () => {
   const button = $('#checkout-button'), message = $('#checkout-message');
+  const snapshot = state.cart.map(line => ({ ...line }));
+  const snapshotTotal = snapshot.reduce((sum, line) => sum + line.price * line.quantity, 0);
   button.disabled = true;
-  button.textContent = 'Placing your demo order…';
+  button.textContent = 'Processing payment…';
   message.textContent = '';
   try {
     const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: state.cart.map(line => ({ id: line.id, quantity: line.quantity })) }) });
     const result = await response.json();
     if (!response.ok) throw Error(result.error);
-    message.textContent = `${result.message} Order ${result.order.id} · ${money(result.order.total)}`;
+    state.lastOrder = {
+      id: result.order.id,
+      total: result.order.total || snapshotTotal,
+      createdAt: result.order.createdAt || new Date().toISOString(),
+      items: result.order.items || snapshot
+    };
     state.cart = [];
     localStorage.removeItem('field-fable-cart-ethiopia');
     renderCart();
+    closeCart();
+    openReceipt(state.lastOrder);
+    message.textContent = '';
   } catch (error) { message.textContent = error.message; }
-  finally { button.innerHTML = 'Place demo order <span>↗</span>'; button.disabled = !state.cart.length; }
+  finally { button.innerHTML = 'Place order <span>↗</span>'; button.disabled = !state.cart.length; }
 });
+
+function formatReceiptDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).toUpperCase();
+  return `${date}  ${time}`;
+}
+
+function openReceipt(order) {
+  const dialog = $('#receipt-dialog');
+  if (!dialog || !order) return;
+  $('#receipt-amount').textContent = money(order.total);
+  $('#receipt-date').textContent = formatReceiptDate(order.createdAt);
+  $('#receipt-id').textContent = `#${order.id}`;
+  $('#receipt-items').innerHTML = (order.items || []).map(line => `<div class="receipt-line"><span>${safe(line.name)} × ${line.quantity}</span><b>${money(line.price * line.quantity)}</b></div>`).join('');
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+}
+
+function closeReceipt() {
+  const dialog = $('#receipt-dialog');
+  if (!dialog) return;
+  if (typeof dialog.close === 'function') dialog.close();
+  else dialog.removeAttribute('open');
+}
+
+function receiptHtml(order) {
+  const lines = (order.items || []).map(line => `<tr><td>${safe(line.name)}</td><td>${line.quantity}</td><td>${money(line.price * line.quantity)}</td></tr>`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Receipt ${safe(order.id)}</title><style>body{font-family:Arial,sans-serif;background:#f3f4f6;padding:32px;color:#111}main{max-width:420px;margin:auto;background:#fff;border-radius:16px;padding:28px}h1{font-size:20px;margin:0 0 4px}p{color:#6b7280;font-size:13px}table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px}td,th{padding:8px 0;border-bottom:1px solid #e5e7eb;text-align:left}td:last-child,th:last-child{text-align:right}.total{font-size:22px;font-weight:700;margin-top:8px}.meta{font-size:12px;color:#9ca3af}</style></head><body><main><h1>Payment Successful!</h1><p>Field &amp; Fable Ethiopia · demo receipt</p><table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr>${lines}</table><div class="total">Total: ${money(order.total)}</div><p class="meta">Order ${safe(order.id)} · ${formatReceiptDate(order.createdAt)}</p><p class="meta">No real payment was taken. Sample storefront demo.</p></main></body></html>`;
+}
+
+function downloadReceipt(order) {
+  const blob = new Blob([receiptHtml(order)], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `field-fable-receipt-${order.id}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function printReceipt(order) {
+  const win = window.open('', '_blank', 'width=480,height=640');
+  if (!win) { downloadReceipt(order); return; }
+  win.document.write(receiptHtml(order));
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); }, 250);
+}
+
+if ($('#receipt-close')) $('#receipt-close').addEventListener('click', closeReceipt);
+if ($('#receipt-dialog')) $('#receipt-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) closeReceipt(); });
+if ($('#receipt-download')) $('#receipt-download').addEventListener('click', () => { if (state.lastOrder) downloadReceipt(state.lastOrder); });
+if ($('#receipt-print')) $('#receipt-print').addEventListener('click', () => { if (state.lastOrder) printReceipt(state.lastOrder); });
 if ($('#dialog-close')) $('#dialog-close').addEventListener('click', () => $('#meet-dialog').close());
 if ($('#meet-form')) $('#meet-form').addEventListener('submit', async event => {
   event.preventDefault();
