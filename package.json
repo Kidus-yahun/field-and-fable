@@ -1,0 +1,8 @@
+{
+  "name": "field-and-fable-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small animal goods and pet adoption storefront demo",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
