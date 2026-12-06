@@ -3,7 +3,11 @@ const page = document.body.dataset.page || 'home';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const money = amount => `${new Intl.NumberFormat('en-ET', { maximumFractionDigits: 0 }).format(amount)} Birr`;
-const photo = (id, width = 700) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`;
+const photo = (src, width = 700) => {
+  if (!src) return '';
+  if (/^(https?:)?\/\//.test(src) || src.startsWith('images/')) return src;
+  return `https://images.unsplash.com/${src}?auto=format&fit=crop&w=${width}&q=82`;
+};
 function readCart() { try { return JSON.parse(localStorage.getItem('field-fable-cart-ethiopia') || '[]'); } catch { return []; } }
 function saveCart() { localStorage.setItem('field-fable-cart-ethiopia', JSON.stringify(state.cart)); renderCart(); }
 function safe(text) { return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }

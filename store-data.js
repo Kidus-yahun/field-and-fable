@@ -13,9 +13,9 @@ const products = [
 ];
 
 const pets = [
-  { id: 'aman', name: 'Aman', type: 'Working dog · adult', image: 'photo-1552053831-71594a27632d', note: 'A steady companion who enjoys a calm walk and simple tasks.' },
-  { id: 'mimi', name: 'Mimi', type: 'Herd cat · young adult', image: 'photo-1573865526739-10659fec78a5', note: 'A curious cat who likes a sunny place to rest near the yard.' },
-  { id: 'lomi', name: 'Lomi', type: 'Pack donkey · young', image: 'photo-1464226184884-fa280b87c399', note: 'A gentle donkey seeking a suitable, caring working home.' }
+  { id: 'aman', name: 'Aman', type: 'Working dog · adult', image: 'images/pet-aman.jpg', note: 'A steady companion who enjoys a calm walk and simple tasks.' },
+  { id: 'mimi', name: 'Mimi', type: 'Herd cat · young adult', image: 'images/pet-mimi.jpg', note: 'A curious cat who likes a sunny place to rest near the yard.' },
+  { id: 'lomi', name: 'Lomi', type: 'Pack donkey · young', image: 'images/pet-lomi.jpg', note: 'A gentle donkey seeking a suitable, caring working home.' }
 ];
 
 module.exports = { products, pets };
