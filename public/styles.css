@@ -211,3 +211,20 @@ body,.hero,.category-showcase,.newsletter,.site-footer{background:#e4eef1}
 @media(max-width:1000px){.category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.category-card{min-height:370px}.category-art{width:140px;height:140px}.category-card strong{font-size:14px}.category-card small{font-size:10px}}
 @media(max-width:650px){.hero{padding:48px 7% 20px}.category-showcase{padding-top:14px;padding-bottom:44px}.category-cards{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;margin:0 -4%;scrollbar-width:none;gap:12px}.category-cards::-webkit-scrollbar{display:none}.category-card{min-height:380px;scroll-snap-align:center;padding:24px 14px 20px}.category-art{width:150px;height:150px}.category-card strong{font-size:15px}.category-card small{font-size:10px}}
+
+/* Multi-page: active nav + page hero + home CTA */
+.desktop-nav a.active{color:var(--card-wine);font-weight:700;position:relative}
+.desktop-nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--card-wine);border-radius:2px}
+.page-hero{padding:56px 7% 28px;text-align:center;background:#e4eef1}
+.page-hero .hero-copy{max-width:720px;margin:0 auto}
+.page-hero h1{font-family:var(--nunito);font-weight:800;color:var(--card-wine);letter-spacing:-.04em;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:0 auto 14px}
+.page-hero h1 em{color:var(--card-olive);font-style:normal}
+.page-hero .eyebrow{justify-content:center}
+.page-hero .hero-intro{color:#8a8f91;font-size:13px;line-height:1.8;max-width:480px;margin:0 auto}
+.home-cta{padding-top:20px;padding-bottom:40px;background:#e4eef1}
+.home-cta-inner{max-width:720px;margin:0 auto;text-align:center;padding:44px 28px;background:#fff;border:1px solid #c9dadd;border-radius:22px;box-shadow:0 12px 30px #5a7a821a}
+.home-cta-inner h2{font:800 clamp(26px,3.2vw,36px)/1.15 var(--nunito);letter-spacing:-.035em;color:var(--card-wine);margin:8px 0 12px}
+.home-cta-inner h2 em{color:var(--card-olive);font-style:normal}
+.home-cta-inner>p:not(.eyebrow){color:#8a8f91;font-size:12px;margin:0 0 20px}
+.category-card{display:flex;text-decoration:none;color:inherit}
+.shop-section .section-pad,.pets-section .section-pad{padding-top:20px}

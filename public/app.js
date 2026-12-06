@@ -1,5 +1,7 @@
 const state = { products: [], pets: [], filter: 'All things', cart: readCart() };
+const page = document.body.dataset.page || 'home';
 const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const money = amount => `${new Intl.NumberFormat('en-ET', { maximumFractionDigits: 0 }).format(amount)} Birr`;
 const photo = (id, width = 700) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`;
 function readCart() { try { return JSON.parse(localStorage.getItem('field-fable-cart-ethiopia') || '[]'); } catch { return []; } }
@@ -22,53 +24,135 @@ function productIcon(product) { return productIcons[product.id] || productIcons[
 function cardDots(active = 0, className = 'product-dots') { return `<span class="${className}" aria-hidden="true">${Array.from({ length: 5 }, (_, index) => `<i class="${index === active ? 'active' : ''}"></i>`).join('')}</span>`; }
 
 function renderProducts() {
+  const grid = $('#shop-grid');
+  if (!grid) return;
   const list = state.filter === 'All things' ? state.products : state.products.filter(p => p.category === state.filter);
-  $('#shop-grid').innerHTML = list.map((p, i) => `<article class="product-card" style="--card-delay:${i * 65}ms"><div class="product-image-wrap"><div class="product-illustration" role="img" aria-label="Illustration for ${safe(p.name)}">${productIcon(p)}</div><span class="product-tag">${safe(p.tag)}</span><button class="product-favorite" aria-label="Save ${safe(p.name)}" data-favorite>♡</button></div><div class="product-info"><h3 class="product-title">${safe(p.name)}</h3><span class="product-price">${money(p.price)}</span><div class="product-meta">${safe(p.unit)}</div><p class="product-description">${safe(p.description)}</p>${cardDots(i % 5)}<button class="add-button" data-add="${safe(p.id)}">Add to bag <span>↗</span></button></div></article>`).join('') || '<p>Nothing here just yet.</p>';
+  grid.innerHTML = list.map((p, i) => `<article class="product-card" style="--card-delay:${i * 65}ms"><div class="product-image-wrap"><div class="product-illustration" role="img" aria-label="Illustration for ${safe(p.name)}">${productIcon(p)}</div><span class="product-tag">${safe(p.tag)}</span><button class="product-favorite" aria-label="Save ${safe(p.name)}" data-favorite>♡</button></div><div class="product-info"><h3 class="product-title">${safe(p.name)}</h3><span class="product-price">${money(p.price)}</span><div class="product-meta">${safe(p.unit)}</div><p class="product-description">${safe(p.description)}</p>${cardDots(i % 5)}<button class="add-button" data-add="${safe(p.id)}">Add to bag <span>↗</span></button></div></article>`).join('') || '<p>Nothing here just yet.</p>';
 }
 function renderPets() {
-  $('#pet-grid').innerHTML = state.pets.map((p, i) => `<article class="pet-card" style="--card-delay:${i * 90}ms"><div class="pet-image"><img src="${photo(p.image, 650)}" alt="${safe(p.name)} looking for a caring home" loading="lazy"></div><div class="pet-content"><span class="pet-type">${safe(p.type)}</span><h3>${safe(p.name)}</h3><p class="pet-note">${safe(p.note)}</p>${cardDots(i + 1, 'pet-dots')}<button class="meet-button" data-meet="${safe(p.id)}">Ask to meet <span>↗</span></button></div></article>`).join('');
+  const grid = $('#pet-grid');
+  if (!grid) return;
+  grid.innerHTML = state.pets.map((p, i) => `<article class="pet-card" style="--card-delay:${i * 90}ms"><div class="pet-image"><img src="${photo(p.image, 650)}" alt="${safe(p.name)} looking for a caring home" loading="lazy"></div><div class="pet-content"><span class="pet-type">${safe(p.type)}</span><h3>${safe(p.name)}</h3><p class="pet-note">${safe(p.note)}</p>${cardDots(i + 1, 'pet-dots')}<button class="meet-button" data-meet="${safe(p.id)}">Ask to meet <span>↗</span></button></div></article>`).join('');
 }
 function renderCart() {
   const count = state.cart.reduce((total, line) => total + line.quantity, 0);
   const subtotal = state.cart.reduce((total, line) => total + line.price * line.quantity, 0);
-  $('#cart-count').textContent = count; $('#drawer-count').textContent = `(${count})`; $('#subtotal').textContent = money(subtotal);
-  $('#cart-items').innerHTML = state.cart.length ? state.cart.map(line => `<div class="cart-line"><div class="cart-line-icon" aria-hidden="true">${productIcon(line)}</div><div><h3>${safe(line.name)}</h3><small>${money(line.price)} each</small></div><div class="cart-line-right"><b>${money(line.price * line.quantity)}</b><div class="quantity-control"><button aria-label="Remove one ${safe(line.name)}" data-quantity="-1" data-id="${safe(line.id)}">−</button><small>${line.quantity}</small><button aria-label="Add one ${safe(line.name)}" data-quantity="1" data-id="${safe(line.id)}">+</button></div></div></div>`).join('') : '<p class="empty-cart">Your bag is waiting for a little something.</p>';
-  $('#checkout-button').disabled = !state.cart.length;
+  if ($('#cart-count')) $('#cart-count').textContent = count;
+  if ($('#drawer-count')) $('#drawer-count').textContent = `(${count})`;
+  if ($('#subtotal')) $('#subtotal').textContent = money(subtotal);
+  if ($('#cart-items')) $('#cart-items').innerHTML = state.cart.length ? state.cart.map(line => `<div class="cart-line"><div class="cart-line-icon" aria-hidden="true">${productIcon(line)}</div><div><h3>${safe(line.name)}</h3><small>${money(line.price)} each</small></div><div class="cart-line-right"><b>${money(line.price * line.quantity)}</b><div class="quantity-control"><button aria-label="Remove one ${safe(line.name)}" data-quantity="-1" data-id="${safe(line.id)}">−</button><small>${line.quantity}</small><button aria-label="Add one ${safe(line.name)}" data-quantity="1" data-id="${safe(line.id)}">+</button></div></div></div>`).join('') : '<p class="empty-cart">Your bag is waiting for a little something.</p>';
+  if ($('#checkout-button')) $('#checkout-button').disabled = !state.cart.length;
 }
 function openCart() { $('#cart-drawer').classList.add('open'); $('#scrim').classList.add('open'); $('#cart-drawer').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
 function closeCart() { $('#cart-drawer').classList.remove('open'); $('#scrim').classList.remove('open'); $('#cart-drawer').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+function syncTabs() {
+  $$('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.filter === state.filter));
+}
 async function loadStore() {
-  try { const [products, pets] = await Promise.all([fetch('/api/products'), fetch('/api/pets')]); if (!products.ok || !pets.ok) throw Error('Could not load store'); state.products = await products.json(); state.pets = await pets.json(); renderProducts(); renderPets(); renderCart(); }
-  catch { $('#shop-grid').innerHTML = '<p class="loading-card">The market is taking a little breather. Please refresh in a moment.</p>'; }
+  const needsProducts = !!$('#shop-grid');
+  const needsPets = !!$('#pet-grid');
+  try {
+    const [productsRes, petsRes] = await Promise.all([
+      needsProducts || page === 'home' ? fetch('/api/products') : Promise.resolve(null),
+      needsPets || page === 'home' ? fetch('/api/pets') : Promise.resolve(null)
+    ]);
+    if (productsRes && productsRes.ok) state.products = await productsRes.json();
+    if (petsRes && petsRes.ok) state.pets = await petsRes.json();
+    if (needsProducts) {
+      const params = new URLSearchParams(location.search);
+      const cat = params.get('category');
+      if (cat && state.products.some(p => p.category === cat)) state.filter = cat;
+      syncTabs();
+      renderProducts();
+    }
+    if (needsPets) renderPets();
+    renderCart();
+  } catch {
+    if (needsProducts) $('#shop-grid').innerHTML = '<p class="loading-card">The market is taking a little breather. Please refresh in a moment.</p>';
+    if (needsPets) $('#pet-grid').innerHTML = '<p class="loading-card">Our friends are taking a breather. Please refresh.</p>';
+  }
 }
 document.addEventListener('click', async event => {
-  const category = event.target.closest('[data-category]');
-  if (category) {
-    state.filter = category.dataset.category;
-    document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.filter === state.filter));
-    document.querySelectorAll('.category-card').forEach(card => card.classList.toggle('is-active', card === category));
-    document.querySelectorAll('.category-pagination span').forEach((dot, index) => {
-      dot.classList.toggle('selected', [...document.querySelectorAll('.category-card')].indexOf(category) === index);
-    });
-    renderProducts();
-    location.hash = category.dataset.goto || 'shop';
-  }
   const filter = event.target.closest('[data-filter]');
-  if (filter) { state.filter = filter.dataset.filter; document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === filter)); renderProducts(); }
+  if (filter) {
+    state.filter = filter.dataset.filter;
+    syncTabs();
+    renderProducts();
+    const url = new URL(location.href);
+    if (state.filter === 'All things') url.searchParams.delete('category');
+    else url.searchParams.set('category', state.filter);
+    history.replaceState(null, '', url);
+  }
   const add = event.target.closest('[data-add]');
-  if (add) { const product = state.products.find(p => p.id === add.dataset.add); const line = state.cart.find(item => item.id === product.id); if (line) line.quantity += 1; else state.cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 }); saveCart(); add.innerHTML = 'In your bag <span>✓</span>'; setTimeout(() => { if (add.isConnected) add.innerHTML = 'Add to bag <span>+</span>'; }, 1000); }
+  if (add) {
+    const product = state.products.find(p => p.id === add.dataset.add);
+    if (!product) return;
+    const line = state.cart.find(item => item.id === product.id);
+    if (line) line.quantity += 1;
+    else state.cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+    saveCart();
+    add.innerHTML = 'In your bag <span>✓</span>';
+    setTimeout(() => { if (add.isConnected) add.innerHTML = 'Add to bag <span>↗</span>'; }, 1000);
+  }
   const quantity = event.target.closest('[data-quantity]');
-  if (quantity) { const line = state.cart.find(item => item.id === quantity.dataset.id); if (line) line.quantity += Number(quantity.dataset.quantity); state.cart = state.cart.filter(item => item.quantity > 0); saveCart(); }
+  if (quantity) {
+    const line = state.cart.find(item => item.id === quantity.dataset.id);
+    if (line) line.quantity += Number(quantity.dataset.quantity);
+    state.cart = state.cart.filter(item => item.quantity > 0);
+    saveCart();
+  }
   if (event.target.closest('[data-favorite]')) event.target.closest('[data-favorite]').textContent = event.target.closest('[data-favorite]').textContent === '♡' ? '♥' : '♡';
   const meet = event.target.closest('[data-meet]');
-  if (meet) { const pet = state.pets.find(item => item.id === meet.dataset.meet); $('#meet-pet-name').textContent = pet.name; $('#pet-id').value = pet.id; $('#meet-message').textContent = ''; $('#meet-dialog').showModal(); }
+  if (meet) {
+    const pet = state.pets.find(item => item.id === meet.dataset.meet);
+    const dialog = $('#meet-dialog');
+    if (pet && dialog) {
+      $('#meet-pet-name').textContent = pet.name;
+      $('#pet-id').value = pet.id;
+      $('#meet-message').textContent = '';
+      dialog.showModal();
+    }
+  }
 });
-$('#open-cart').addEventListener('click', openCart); $('#close-cart').addEventListener('click', closeCart); $('#scrim').addEventListener('click', closeCart);
-$('#menu-button').addEventListener('click', () => { const open = $('.desktop-nav').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
-$('.desktop-nav').addEventListener('click', event => { if (event.target.closest('a')) { $('.desktop-nav').classList.remove('open'); $('#menu-button').setAttribute('aria-expanded', 'false'); } });
+if ($('#open-cart')) $('#open-cart').addEventListener('click', openCart);
+if ($('#close-cart')) $('#close-cart').addEventListener('click', closeCart);
+if ($('#scrim')) $('#scrim').addEventListener('click', closeCart);
+if ($('#menu-button')) $('#menu-button').addEventListener('click', () => { const open = $('.desktop-nav').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
+if ($('.desktop-nav')) $('.desktop-nav').addEventListener('click', event => { if (event.target.closest('a')) { $('.desktop-nav').classList.remove('open'); if ($('#menu-button')) $('#menu-button').setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCart(); });
-$('#checkout-button').addEventListener('click', async () => { const button = $('#checkout-button'), message = $('#checkout-message'); button.disabled = true; button.textContent = 'Placing your demo order…'; message.textContent = ''; try { const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: state.cart.map(line => ({ id: line.id, quantity: line.quantity })) }) }); const result = await response.json(); if (!response.ok) throw Error(result.error); message.textContent = `${result.message} Order ${result.order.id} · ${money(result.order.total)}`; state.cart = []; localStorage.removeItem('field-fable-cart-ethiopia'); renderCart(); } catch (error) { message.textContent = error.message; } finally { button.innerHTML = 'Place demo order <span>↗</span>'; button.disabled = !state.cart.length; } });
-$('#dialog-close').addEventListener('click', () => $('#meet-dialog').close());
-$('#meet-form').addEventListener('submit', async event => { event.preventDefault(); const button = $('#meet-form button'), message = $('#meet-message'); button.disabled = true; try { const response = await fetch('/api/pet-inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ petId: $('#pet-id').value, name: $('#meet-name').value, email: $('#meet-email').value }) }); const result = await response.json(); if (!response.ok) throw Error(result.error); message.textContent = result.message; $('#meet-form').reset(); } catch (error) { message.textContent = error.message; } finally { button.disabled = false; } });
-$('#newsletter-form').addEventListener('submit', event => { event.preventDefault(); $('#newsletter-message').textContent = 'Thank you! This Ethiopia storefront demo does not save signups.'; event.currentTarget.reset(); });
+if ($('#checkout-button')) $('#checkout-button').addEventListener('click', async () => {
+  const button = $('#checkout-button'), message = $('#checkout-message');
+  button.disabled = true;
+  button.textContent = 'Placing your demo order…';
+  message.textContent = '';
+  try {
+    const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: state.cart.map(line => ({ id: line.id, quantity: line.quantity })) }) });
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error);
+    message.textContent = `${result.message} Order ${result.order.id} · ${money(result.order.total)}`;
+    state.cart = [];
+    localStorage.removeItem('field-fable-cart-ethiopia');
+    renderCart();
+  } catch (error) { message.textContent = error.message; }
+  finally { button.innerHTML = 'Place demo order <span>↗</span>'; button.disabled = !state.cart.length; }
+});
+if ($('#dialog-close')) $('#dialog-close').addEventListener('click', () => $('#meet-dialog').close());
+if ($('#meet-form')) $('#meet-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('#meet-form button'), message = $('#meet-message');
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/pet-inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ petId: $('#pet-id').value, name: $('#meet-name').value, email: $('#meet-email').value }) });
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error);
+    message.textContent = result.message;
+    $('#meet-form').reset();
+  } catch (error) { message.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+if ($('#newsletter-form')) $('#newsletter-form').addEventListener('submit', event => {
+  event.preventDefault();
+  $('#newsletter-message').textContent = 'Thank you! This Ethiopia storefront demo does not save signups.';
+  event.currentTarget.reset();
+});
 loadStore();
