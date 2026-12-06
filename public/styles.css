@@ -277,3 +277,25 @@ body,.hero,.category-showcase,.newsletter,.site-footer{background:#e4eef1}
 .events-note{max-width:640px;margin:28px auto 0;text-align:center;font-size:11px;line-height:1.6;color:#8a8f91}
 @media(max-width:900px){.events-grid,.events-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.events-section{padding-top:36px;padding-bottom:44px}.events-grid,.events-grid-home{grid-template-columns:1fr;gap:14px}.event-art{width:130px;height:115px}.event-card h3{font-size:16px}}
+
+/* Reference-matched category cards */
+.art-white{fill:#ffffff;stroke:#5c4033;stroke-width:2.4;stroke-linejoin:round}
+.category-art svg{stroke-linecap:round}
+.category-card .learn-more{display:inline-block;margin-top:auto;padding:11px 26px;border-radius:999px;background:#5f1614;color:#fff;font:800 11px/1 var(--nunito);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer;transition:background .2s,transform .2s}
+.category-card .learn-more:hover{background:#47100f;transform:translateY(-1px)}
+
+/* match reference card layout: centered art, left-aligned text */
+.category-showcase .category-card{align-items:flex-start;text-align:left;padding:26px 24px 22px;min-height:400px}
+.category-showcase .category-art{align-self:center;margin:4px 0 10px}
+.category-showcase .category-card strong{font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+.category-showcase .category-card small{max-width:100%;min-height:0;font-size:12px;line-height:1.6;color:#b0b0b0;font-weight:500}
+.category-showcase .card-dots{justify-content:flex-start;padding-top:16px;margin-top:auto}
+.category-showcase .card-dots i{width:7px;height:7px}
+.category-showcase .learn-more{align-self:center;margin-top:auto}
+@media(max-width:650px){.category-showcase .category-card{min-height:360px;padding:22px 18px 18px}.category-showcase .category-card strong{font-size:16px}.category-showcase .category-card small{font-size:11px}}
+
+/* 5-card grid to match reference */
+.category-showcase .category-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+@media(max-width:1100px){.category-showcase .category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.category-showcase .category-cards{grid-template-columns:repeat(5,minmax(160px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;margin:0 -4%;scrollbar-width:none;gap:12px}.category-showcase .category-cards::-webkit-scrollbar{display:none}}
+.category-showcase .learn-more{white-space:nowrap;padding:11px 22px}
