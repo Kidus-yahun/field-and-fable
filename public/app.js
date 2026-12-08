@@ -26,14 +26,15 @@ const productIcons = {
   'tilapia': `<svg viewBox="0 0 120 100" aria-hidden="true"><circle class="art-fill" cx="60" cy="50" r="28"/><circle class="art-ring" cx="60" cy="50" r="38"/><path class="art-yellow" d="M28 52c12-12 34-10 50 0 8 5 14 8 20 8-6 0-12 3-20 8-16 10-38 12-50 0-4-4-4-12 0-16z"/><path class="art-yellow" d="M98 60l12-10v20z"/><circle cx="42" cy="54" r="1.6" fill="#553b37"/><path class="art-line" d="M58 50c6 6 6 14 0 20"/></svg>`,
   'shrimp': `<svg viewBox="0 0 120 100" aria-hidden="true"><circle class="art-fill" cx="60" cy="50" r="28"/><circle class="art-ring" cx="60" cy="50" r="38"/><path class="art-cream" d="M34 58c0-14 12-24 26-20 10 3 14 12 10 20 8 2 12 12 4 18-6 5-16 2-18-6-10 4-22 0-22-12z"/><path class="art-line" d="M48 46c8 2 12 8 12 16M56 44c8 4 12 12 8 20"/><circle cx="44" cy="50" r="1.4" fill="#553b37"/></svg>`
 };
-function productIcon(product) { return productIcons[product.id] || productIcons['dog-treats']; }
+const genericIcon = `<svg viewBox="0 0 120 100" aria-hidden="true"><circle class="art-fill" cx="60" cy="50" r="28"/><circle class="art-ring" cx="60" cy="50" r="38"/><path class="art-yellow" d="M34 58c0-12 10-20 22-18 8 1 12 6 14 12l12 2-2 8-12 1c-6 7-18 8-27 2-5-3-7-4-7-7z"/><circle cx="48" cy="53" r="1.5" fill="#553b37"/><path class="art-line" d="M42 70l-2 8m14-8v8"/></svg>`;
+function productIcon(product) { return productIcons[product.id] || genericIcon; }
 function cardDots(active = 0, className = 'product-dots') { return `<span class="${className}" aria-hidden="true">${Array.from({ length: 5 }, (_, index) => `<i class="${index === active ? 'active' : ''}"></i>`).join('')}</span>`; }
 
 function renderProducts() {
   const grid = $('#shop-grid');
   if (!grid) return;
   const list = state.filter === 'All things' ? state.products : state.products.filter(p => p.category === state.filter);
-  grid.innerHTML = list.map((p, i) => `<article class="product-card" style="--card-delay:${i * 65}ms"><div class="product-image-wrap"><div class="product-illustration" role="img" aria-label="Illustration for ${safe(p.name)}">${productIcon(p)}</div><span class="product-tag">Sample price</span><button class="product-favorite" aria-label="Save ${safe(p.name)}" data-favorite>♡</button></div><div class="product-info"><div class="product-title-row"><h3 class="product-title">${safe(p.name)}</h3><span class="product-price">${money(p.price)}</span></div><div class="product-meta">${safe(p.unit)} · ${safe(p.tag)}</div><p class="product-description">${safe(p.description)}</p>${cardDots(i % 5)}<button class="add-button" data-add="${safe(p.id)}">Add to bag <span>+</span></button></div></article>`).join('') || '<p>Nothing here just yet.</p>';
+  grid.innerHTML = list.map((p, i) => `<article class="product-card" style="--card-delay:${i * 65}ms"><div class="product-image-wrap"><div class="product-illustration" role="img" aria-label="Illustration for ${safe(p.name)}">${productIcon(p)}</div><span class="product-tag">Sample price</span><button class="product-favorite" aria-label="Save ${safe(p.name)}" aria-pressed="false" data-favorite>♡</button></div><div class="product-info"><div class="product-title-row"><h3 class="product-title">${safe(p.name)}</h3><span class="product-price">${money(p.price)}</span></div><div class="product-meta">${safe(p.unit)} · ${safe(p.tag)}</div><p class="product-description">${safe(p.description)}</p>${cardDots(i % 5)}<button class="add-button" data-add="${safe(p.id)}">Add to bag <span>+</span></button></div></article>`).join('') || '<p>Nothing here just yet.</p>';
 }
 function renderPets() {
   const grid = $('#pet-grid');
@@ -98,7 +99,7 @@ document.addEventListener('click', async event => {
     else state.cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
     saveCart();
     add.innerHTML = 'In your bag <span>✓</span>';
-    setTimeout(() => { if (add.isConnected) add.innerHTML = 'Add to bag <span>↗</span>'; }, 1000);
+    setTimeout(() => { if (add.isConnected) add.innerHTML = 'Add to bag <span>+</span>'; }, 1000);
   }
   const quantity = event.target.closest('[data-quantity]');
   if (quantity) {
@@ -107,7 +108,12 @@ document.addEventListener('click', async event => {
     state.cart = state.cart.filter(item => item.quantity > 0);
     saveCart();
   }
-  if (event.target.closest('[data-favorite]')) event.target.closest('[data-favorite]').textContent = event.target.closest('[data-favorite]').textContent === '♡' ? '♥' : '♡';
+  const favorite = event.target.closest('[data-favorite]');
+  if (favorite) {
+    const saved = favorite.getAttribute('aria-pressed') !== 'true';
+    favorite.setAttribute('aria-pressed', String(saved));
+    favorite.textContent = saved ? '♥' : '♡';
+  }
   const meet = event.target.closest('[data-meet]');
   if (meet) {
     const pet = state.pets.find(item => item.id === meet.dataset.meet);
